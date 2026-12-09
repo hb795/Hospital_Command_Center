@@ -1,0 +1,11 @@
+# Python packages for the Hospital Command Center dashboard notebooks.
+# Also needs Java 17 or newer (for PySpark).
+pyspark==4.3.0   # must match the Spark version used to save the models
+pandas>=2.2,<3   # PySpark 4.3 does not fully support pandas 3
+pyarrow
+numpy
+papermill
+jupyterlab
+ipykernel
+streamlit        # the dashboard app (Dashboard/command_center_app.py)
+plotly           # charts in the dashboard

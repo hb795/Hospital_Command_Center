@@ -1,5 +1,7 @@
-data/raw/
-data/processed/
 .ipynb_checkpoints/
 .env
+.venv/
 *.pem
+*_run.ipynb
+.DS_Store
+_to_delete/
