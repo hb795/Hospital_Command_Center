@@ -5,3 +5,6 @@
 *_run.ipynb
 .DS_Store
 _to_delete/
+__pycache__/
+data/capacity_input/
+data/runtime/

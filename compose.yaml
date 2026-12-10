@@ -1,0 +1,24 @@
+services:
+  forecast:
+    build:
+      context: .
+      target: scheduler
+    environment:
+      HCC_APPOINTMENTS_CSV: ${HCC_APPOINTMENTS_CSV:-}
+      HCC_CONFIG: ${HCC_CONFIG:-}
+      HCC_CALIBRATION: ${HCC_CALIBRATION:-}
+    volumes:
+      - ./data/capacity_input:/input:ro
+      - forecast-output:/app/data/runtime
+    restart: unless-stopped
+  dashboard:
+    build:
+      context: .
+      target: dashboard
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      - forecast-output:/app/data/runtime:ro
+    restart: unless-stopped
+volumes:
+  forecast-output:

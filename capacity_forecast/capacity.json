@@ -1,0 +1,10 @@
+{
+  "resource_name": "Outpatient procedure room",
+  "timezone": "America/New_York",
+  "run_time": "06:00",
+  "max_snapshot_age_hours": 26,
+  "minutes_per_procedure": 15,
+  "available_hours_by_weekday": [8, 8, 8, 8, 8, 0, 0],
+  "available_hours_overrides": {},
+  "capacity_is_simulated": true
+}
