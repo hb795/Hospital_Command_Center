@@ -7,9 +7,12 @@ services:
       HCC_APPOINTMENTS_CSV: ${HCC_APPOINTMENTS_CSV:-}
       HCC_CONFIG: ${HCC_CONFIG:-}
       HCC_CALIBRATION: ${HCC_CALIBRATION:-}
+      HCC_FHIR_INPUT: ${HCC_FHIR_INPUT:-}
+      HCC_ETL_OUTPUT: /app/data/fhir_output
     volumes:
       - ./data/capacity_input:/input:ro
       - forecast-output:/app/data/runtime
+      - fhir-output:/app/data/fhir_output
     restart: unless-stopped
   dashboard:
     build:
@@ -22,3 +25,4 @@ services:
     restart: unless-stopped
 volumes:
   forecast-output:
+  fhir-output:

@@ -8,6 +8,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends openjdk-17-jre-
 RUN pip install --no-cache-dir pyspark==4.3.0
 ENV SPARK_LOCAL_IP=127.0.0.1
 COPY capacity_forecast capacity_forecast
+COPY Processing/fhir_etl.py Processing/fhir_etl.py
 COPY data/processed/models/procedures data/processed/models/procedures
 COPY data/processed/dashboard/command_center.json data/processed/dashboard/command_center.json
 CMD ["python", "-m", "capacity_forecast", "schedule"]

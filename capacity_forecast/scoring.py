@@ -35,29 +35,39 @@ _SCHEMA = ", ".join(
 )
 
 
+def start_spark(master: str, *, s3a: bool = False) -> SparkSession:
+    from pyspark.sql import SparkSession
+
+    if master == "local" or master.startswith("local["):
+        os.environ.setdefault("PYSPARK_PYTHON", sys.executable)
+
+    builder = (
+        SparkSession.builder.master(master)
+        .appName("HospitalCommandCenterDailyPipeline")
+        .config("spark.sql.session.timeZone", "UTC")
+    )
+    if s3a:
+        builder = builder.config("spark.jars.packages", "org.apache.hadoop:hadoop-aws:3.5.0")
+    return builder.getOrCreate()
+
+
 class ProcedureScorer:
-    """Own the Spark session and load the procedure model once per run."""
+    """Load the procedure model once, with a new or shared Spark session."""
 
     def __init__(
-        self, model_path: Path = MODEL_PATH, master: str = DEFAULT_SPARK_MASTER
+        self, model_path: Path = MODEL_PATH, master: str = DEFAULT_SPARK_MASTER,
+        *, spark: SparkSession | None = None,
     ) -> None:
         self._model_path = Path(model_path)
         self._master = master
+        self._shared_spark = spark
         self._spark: SparkSession | None = None
         self._model: PipelineModel | None = None
 
     def __enter__(self) -> ProcedureScorer:
         from pyspark.ml import PipelineModel
-        from pyspark.sql import SparkSession
 
-        if self._master == "local" or self._master.startswith("local["):
-            os.environ.setdefault("PYSPARK_PYTHON", sys.executable)
-
-        self._spark = (
-            SparkSession.builder.master(self._master)
-            .appName("HospitalCommandCenterCapacityForecast")
-            .getOrCreate()
-        )
+        self._spark = self._shared_spark if self._shared_spark is not None else start_spark(self._master)
         try:
             self._model = PipelineModel.load(str(self._model_path.resolve()))
         except BaseException:
@@ -72,7 +82,7 @@ class ProcedureScorer:
         spark = self._spark
         self._spark = None
         self._model = None
-        if spark is not None:
+        if spark is not None and self._shared_spark is None:
             spark.stop()
 
     def predict(self, rows: list[dict]) -> list[float]:

@@ -35,6 +35,41 @@ The last valid forecast stays visible with a failure or staleness notice. A
 successful run publishes automatically, and the open capacity view checks for
 updates every minute. Local forecast files live under `data/runtime/`.
 
+## Schedule the raw FHIR ETL
+
+Point the daily job at a complete Synthea bulk FHIR export. The job reads all
+`Patient-*.ndjson`, `Encounter-*.ndjson`, `Condition-*.ndjson`,
+`Procedure-*.ndjson`, and `MedicationRequest-*.ndjson` shards in that directory
+or S3A prefix. Publish the export before the scheduled run and keep its shards
+stable during the run. Use unique resource IDs across shards. The patient and
+encounter exports must contain records. The other three resource exports may
+be empty if there is no activity to report.
+
+```sh
+python -m capacity_forecast run --fhir-input data/capacity_input/fhir
+python -m capacity_forecast schedule --fhir-input data/capacity_input/fhir
+```
+
+Set `HCC_FHIR_INPUT` to use the same configuration with Compose. Use
+`/input/fhir` for a local export under `data/capacity_input/fhir`, or an
+`s3a://bucket/prefix` URI with read access configured for the Spark process.
+S3 input adds the Hadoop AWS connector at startup. In the default demo, the
+FHIR refresh is skipped until a raw source is configured.
+
+The job runs the same PySpark transform as `Processing/processing.ipynb`.
+It writes `encounter_features` and `clinical_events` to a versioned Parquet
+snapshot under `data/fhir_output/`. Set `--etl-output` or `HCC_ETL_OUTPUT` to
+choose a different local output directory. `latest.json` contains the relative
+`snapshot` path to the two tables. The pointer only changes after both writes
+succeed, so an ETL failure leaves the previous snapshot available. Compose
+keeps the analytical tables in a separate volume from the dashboard.
+
+After a successful refresh, the job runs the existing capacity forecast on
+its appointment inputs. The four historical workload analyses continue to
+use their prepared forecasts and replay timeline. Point the original modeling
+notebooks at the appropriate snapshot to regenerate analytical results when
+needed.
+
 ## Connect an appointment export
 
 Publish a complete CSV snapshot before the scheduled run. Replace the file

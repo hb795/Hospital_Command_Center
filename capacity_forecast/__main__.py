@@ -5,6 +5,7 @@ import os
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from .backtest import add_backtest_arguments, run_backtest
 from .forecast import (
@@ -19,7 +20,8 @@ from .forecast import (
     read_capacity,
 )
 from .inputs import demo_appointments, load_appointments
-from .scoring import DEFAULT_SPARK_MASTER, ProcedureScorer
+from .scheduled_etl import refresh_fhir
+from .scoring import DEFAULT_SPARK_MASTER, ProcedureScorer, start_spark
 
 
 LOG = logging.getLogger("capacity_forecast")
@@ -29,7 +31,16 @@ def repo_path(value):
     return ROOT / Path(value).expanduser()
 
 
-def publish(args, capacity):
+def fhir_path(value):
+    uri = urlsplit(value)
+    if not uri.scheme:
+        return str(repo_path(value).resolve())
+    if uri.scheme not in ("s3", "s3a") or not uri.netloc or uri.query or uri.fragment or uri.username:
+        raise argparse.ArgumentTypeError("Use a local FHIR directory or an s3a://bucket/prefix URI")
+    return uri._replace(scheme="s3a").geturl()
+
+
+def publish(args, capacity, *, spark=None):
     as_of = datetime.now(capacity.timezone)
     start = as_of.date()
     end = start + timedelta(days=HORIZON_DAYS)
@@ -47,7 +58,7 @@ def publish(args, capacity):
     bands = read_calibration(args.calibration, mode, capacity, as_of)
     predictions = []
     if appointments:
-        with ProcedureScorer(MODEL_PATH, args.master) as scorer:
+        with ProcedureScorer(MODEL_PATH, args.master, spark=spark) as scorer:
             predictions = scorer.predict(appointments)
     days = daily_forecast(appointments, predictions, start, capacity, bands)
     atomic_json(args.output, {
@@ -65,6 +76,22 @@ def publish(args, capacity):
     LOG.info("Published %s forecast to %s", mode, args.output)
 
 
+def update_pipeline(args, capacity):
+    if args.fhir_input is None:
+        publish(args, capacity)
+        return
+
+    raw_path = str(args.fhir_input)
+    spark = start_spark(args.master, s3a=raw_path.startswith("s3a://"))
+    try:
+        LOG.info("Refreshing FHIR analytical Parquet tables")
+        snapshot = refresh_fhir(spark, raw_path, args.etl_output)
+        LOG.info("Published FHIR snapshot %s", snapshot.name)
+        publish(args, capacity, spark=spark)
+    finally:
+        spark.stop()
+
+
 def run_once(args, capacity):
     args.output.parent.mkdir(parents=True, exist_ok=True)
     status_path = args.output.with_name(args.output.name + ".status.json")
@@ -76,7 +103,7 @@ def run_once(args, capacity):
             LOG.warning("A forecast update is already in progress")
             return False
         try:
-            publish(args, capacity)
+            update_pipeline(args, capacity)
         except Exception:
             LOG.exception("Forecast update failed. Last published forecast retained.")
             atomic_json(status_path, {
@@ -125,6 +152,10 @@ def main():
             command.add_argument("--appointments", type=repo_path, default=os.getenv("HCC_APPOINTMENTS_CSV") or None)
             command.add_argument("--output", type=repo_path, default=os.getenv("HCC_FORECAST_OUTPUT") or "data/runtime/capacity_forecast.json")
             command.add_argument("--calibration", type=repo_path, default=os.getenv("HCC_CALIBRATION") or None)
+            command.add_argument("--fhir-input", type=fhir_path, default=os.getenv("HCC_FHIR_INPUT") or None,
+                                 help="Raw Synthea NDJSON directory or S3A prefix")
+            command.add_argument("--etl-output", type=repo_path, default=os.getenv("HCC_ETL_OUTPUT") or "data/fhir_output",
+                                 help="Local directory for versioned FHIR Parquet snapshots")
     args = parser.parse_args()
     capacity = read_capacity(args.config)
     if args.command == "backtest":
