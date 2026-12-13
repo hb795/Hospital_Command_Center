@@ -1,0 +1,31 @@
+---
+title: "Hospital Command Center Dashboard"
+---
+
+::: {.callout-tip}
+## Try it live
+Open the dashboard at **<https://hospital-command-center.streamlit.app/>**. 
+:::
+
+## What It Shows
+
+The dashboard replays 18 months of outpatient history, from February 2021 to July 2022, event by event. Pick a week and a day, then press **Play**: arrivals, procedures, medication requests and completed visits appear one at a time, and every panel updates.
+
+| Panel | What it shows |
+|---|---|
+| Today's operations | Scheduled, arrived and completed counts, with a live activity feed |
+| Today's patients | Each patient's actual workload so far against the prediction |
+| This week | Predicted and actual procedures and medication requests for Monday to Sunday |
+| Weekly anomaly check | The latest completed week, its status, and the visits behind it |
+| Monthly medication requests | This year against last year, with next month's forecast |
+
+**Good days to try:**
+
+- **Week of Feb 8, 2021 → Fri, Feb 12:** at 05:34 the week of February 1 is flagged as unusually high for procedures.
+- **Week of Dec 27, 2021 → Tue, Dec 28:** the predictions closely match the actual counts.
+
+## Pipeline
+
+![Project pipeline, from the raw FHIR files on S3 to the Streamlit dashboard.](figures/pipeline.png)
+
+Processing and modeling run once on the Spark cluster. Two papermill notebooks then score the appointments and build one JSON timeline, so the Streamlit app needs no Spark.

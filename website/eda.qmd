@@ -1,0 +1,39 @@
+---
+title: "Exploratory Data Analysis"
+---
+
+All figures on this page are made by `EDA/eda.ipynb` from the processed data.
+
+## Data Coverage Over Time
+
+![Procedures and medication requests per year, all visits (2022 covers January to August).](figures/fig1_workload_by_year.png)
+
+Fewer than 100 procedures a year were recorded until 2011, compared with about 600 a year from 2013 onward, so we treat 2013 onward as representative for the weekly baseline. Activity is also too sparse to forecast by hour or day: even in 2020 to 2022, only 3.8% of hours and 46% of days had any recorded activity, compared with 98% of weeks. This is why we forecast by week.
+
+## Outpatient Visits
+
+| Visit class | Visits | Procedures per visit | Medication requests per visit |
+|---|---|---|---|
+| Outpatient (AMB) | 4,230 | 1.55 | 0.80 |
+| Emergency (EMER) | 185 | 0.77 | 0.45 |
+| Inpatient (IMP) | 98 | 1.20 | 1.19 |
+
+Outpatient visits make up 94% of all visits, so our forecasts focus on them. Most need very little: 54% have no procedures and 61% have no medication requests, while the busiest reach 23 procedures and 14 medication requests.
+
+## Patient Age
+
+![Average procedures per outpatient visit by age group.](figures/fig2_procedures_by_age.png)
+
+Workload increases with age. Outpatients aged 65 and over average 2.60 procedures per visit, compared with 0.77 for children under 18.
+
+## Patient Volume vs. Workload
+
+![Visits and procedures per week (each dot is one week).](figures/fig3_volume_vs_workload.png)
+
+The number of patients in a week is not a reliable guide to workload. In the 275 weeks with five to ten visits, procedures ranged from 0 to 53 and medication requests from 0 to 19. This supports predicting the workload of each visit rather than simply counting patients.
+
+## Seasonality of Medication Requests
+
+![Outpatient medication requests per month, 2020 and 2021.](figures/fig4_monthly_medications_by_year.png)
+
+Monthly medication requests peak in March, July and December every year. Each month's count is strongly correlated with the same month one year earlier (r = 0.81) but not with the month before (r = −0.24). This comes from annual check-ups: 85% of repeat patients' general examinations fall in the same calendar month each year, and these returning patients account for 89% of medication requests.

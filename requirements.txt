@@ -9,3 +9,4 @@ jupyterlab
 ipykernel
 streamlit        # the dashboard app (Dashboard/command_center_app.py)
 plotly           # charts in the dashboard
+matplotlib       # report figures in EDA/eda.ipynb

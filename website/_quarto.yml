@@ -1,0 +1,32 @@
+project:
+  type: website
+  output-dir: ../docs       # GitHub Pages publishes the docs/ folder at the repo root
+  resources:
+    - files/
+
+website:
+  title: "Hospital Command Center"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: eda.qmd
+        text: EDA
+      - href: methods.qmd
+        text: Methods & Results
+      - href: dashboard.qmd
+        text: Dashboard
+      - href: conclusion.qmd
+        text: Conclusion
+    right:
+      - icon: github
+        href: https://github.com/hb795/Hospital_Command_Center
+  page-footer:
+    left: "DSAN 6000 Big Data Project"
+    right: "Made with [Quarto](https://quarto.org/)"
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-title: "On this page"

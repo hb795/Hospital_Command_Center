@@ -1,0 +1,27 @@
+---
+title: "Conclusion"
+---
+
+## Summary of Findings
+
+Predicting each visit's workload at arrival reduced error by about a third, and adding these predictions by week cut the weekly error roughly in half compared with a simple average. Comparing the forecasts with actual workload also allowed us to flag unusual weeks and identify the visits behind them. For monthly medication requests, the exploratory analysis was more useful than modeling: because patients return for annual check-ups, last year's value was the best forecast.
+
+## Limitations
+
+- **Synthetic, small data:** patterns such as the check-up cycle reflect how Synthea schedules care, and with only 109 patients one patient can change a whole week.
+- **Split by time, not by patient:** 97 of the 102 test-period patients also appear in training, so we did not test the models on new patients.
+- **Summary features and a simple rule:** the models count conditions without identifying them, the forecast ran about 16% high in the test period, and the two-standard-deviation rule flagged 6 to 9% of weeks.
+
+## Future Work
+
+- Add more detailed clinical features, such as specific chronic conditions and active medications
+- Test the models on patients held out entirely
+- Connect the dashboard to a live feed of FHIR records
+
+## Scaling for Big Data
+
+A real health system records millions of visits and events each year. Because processing and modeling already run in PySpark, the main step is to grow the AWS cluster (for example, an autoscaling Amazon EMR cluster) and to store the Parquet tables partitioned by date, so each run reads only the new weeks. New FHIR records could be ingested continuously with Spark Structured Streaming, and a table format that supports updates, such as Delta Lake, would let late records be added to their correct week without rewriting past data. The dashboard's single JSON file would be replaced by a database, with scoring and anomaly checks scheduled by a workflow tool such as Apache Airflow.
+
+## Final Report
+
+The full report is available on the [Home page](index.qmd) under **Other Formats**, or directly as [Word](files/Hospital_Command_Center_Final_Report.docx) or [PDF](files/Hospital_Command_Center_Final_Report.pdf).

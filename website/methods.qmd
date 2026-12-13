@@ -1,0 +1,49 @@
+---
+title: "Methods & Results"
+---
+
+## Encounter Prediction
+
+**Method:** Two Spark MLlib pipelines, one for procedures and one for medication requests, each combining one-hot encoding with a gradient-boosted tree (GBT) regressor. Features are all known when the patient arrives: gender, visit class and type, age, number of known conditions, number of previous visits, average and most recent procedures and medication requests, and a first-visit flag. Visits were split by time into 70% training, 15% validation and 15% test.
+
+**Results on 677 test visits:**
+
+| Target | Model | MAE | RMSE | R² |
+|---|---|---|---|---|
+| Procedures | Visit-type average | 1.571 | 2.494 | 0.192 |
+| Procedures | **GBT** | **1.085** | **1.883** | **0.540** |
+| Medication requests | Visit-type average | 0.756 | 1.148 | 0.110 |
+| Medication requests | **GBT** | **0.471** | **1.001** | **0.324** |
+
+The GBT models reduced mean absolute error by 31% for procedures and 38% for medication requests.
+
+## Weekly Prediction
+
+**Method:** All 854 outpatient appointments from September 2019 to July 2022 were scored, and the predictions were summed by week (Monday to Sunday). The models used here were trained only on visits that ended before September 2, 2019.
+
+| Target | Model | MAE | RMSE | R² |
+|---|---|---|---|---|
+| Procedures | Average per appointment | 8.10 | 10.54 | −0.92 |
+| Procedures | **GBT summed by week** | **3.85** | **5.42** | **0.49** |
+| Medication requests | Average per appointment | 2.70 | 3.55 | −0.20 |
+| Medication requests | **GBT summed by week** | **1.76** | **2.79** | **0.27** |
+
+## Anomaly Detection
+
+**Method:** For each week, the error is actual minus predicted workload. The normal range is the mean ± 2 standard deviations of errors from calibration weeks before February 2021: −9.7 to +9.4 procedures and −4.4 to +4.1 medication requests. A week is only checked once its last record has arrived, because about 28% of records come in after the visit ends.
+
+![Actual minus predicted procedures for the 78 test weeks. Red bars fall outside the normal range (dashed lines).](figures/fig5_weekly_anomalies.png)
+
+Of the 78 test weeks, 73 were normal for procedures (1 unusually high, 4 unusually low) and 71 were normal for medication requests (3 high, 4 low). The week of February 1, 2021 had 40 procedures against 15.5 predicted, mostly from one prenatal visit with 20 procedures.
+
+## Monthly Medication Requests
+
+**Method:** A seasonal naive forecast: the count from the same month one year earlier.
+
+| Model | MAE | RMSE | R² |
+|---|---|---|---|
+| Average per appointment | 7.00 | 9.30 | −0.62 |
+| GBT summed by month | 5.35 | 6.54 | 0.20 |
+| **Seasonal naive (same month last year)** | **3.00** | **3.68** | **0.75** |
+
+The seasonal naive forecast works best because monthly medication requests depend mainly on which patients return for their annual check-ups.
