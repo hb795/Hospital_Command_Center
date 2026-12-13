@@ -2,7 +2,6 @@
 title: "Exploratory Data Analysis"
 ---
 
-All figures on this page are made by `EDA/eda.ipynb` from the processed data.
 
 ## Data Coverage Over Time
 
