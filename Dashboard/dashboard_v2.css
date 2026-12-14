@@ -1,0 +1,86 @@
+<style>
+:root { --dashboard-font: Arial, sans-serif; --panel: #0d1b32; --line: #233951; --muted: #9aacbf; }
+html, body, .stApp, input, button, textarea, select,
+h1, h2, h3, p, label, [data-testid="stMarkdownContainer"],
+[data-testid="stMetricLabel"], [data-testid="stMetricValue"] { font-family: var(--dashboard-font) !important; }
+.stApp { color: #dce8f4; background: radial-gradient(ellipse at 50% 0%, #142a49 0%, #070f20 65%); }
+[data-testid="stHeader"] { background: #080f20e8; }
+.block-container { max-width: 1920px; padding: 3.5rem 2rem 2rem; }
+[data-testid="stVerticalBlock"] { gap: .8rem; }
+.command-hero { padding: 4px 0 16px; }
+.command-eyebrow { font-size: 12px; letter-spacing: .18em; color: #76c4d4; }
+.command-hero h1 { font-size: 31px; font-weight: 500; letter-spacing: -.025em; margin: 6px 0; padding: 0; color: #e6f2ff; }
+.command-badge { font-size: 12px; letter-spacing: .06em; color: #8fa6bf; }
+[data-testid="stMetric"] { padding: 17px 22px; background: linear-gradient(115deg, #132b45, #0e1c31);
+  border: 1px solid #2b4762; border-radius: 8px; border-top: 2px solid #449bb5; margin-bottom: 12px; }
+[data-testid="stMetricLabel"] { color: #adbed1; font-size: 15px; }
+[data-testid="stMetricValue"] { color: #dff5ff; font-size: 38px; font-weight: 500; font-variant-numeric: tabular-nums; }
+[data-testid="stMetricValue"] > div { white-space: normal; text-overflow: clip; }
+[data-testid="stMetricLabel"] p { white-space: normal; }
+[data-testid="stVerticalBlockBorderWrapper"] > div,
+[data-testid="stVerticalBlock"][data-test-scroll-behavior] { border-color: var(--line) !important; }
+[data-testid="stVerticalBlockBorderWrapper"] > div { background: rgba(13,27,50,.6); border-radius: 9px; }
+.section-heading { display: flex; flex-direction: column; align-items: flex-start; gap: 5px;
+  padding: 0 0 12px; margin-bottom: 4px; border-bottom: 1px solid #233951; }
+.section-heading h2 { font-size: 21px; line-height: 1.35; margin: 0; padding: 0; font-weight: 500; color: #deebfa; }
+.section-heading h2::before { content: ''; display: inline-block; width: 3px; height: 13px; margin-right: 9px;
+  border-radius: 1px; background: #52b5c9; }
+.section-date { font-size: 14px; color: #8eacc4; padding-left: 12px; font-variant-numeric: tabular-nums; }
+[data-testid="stCaptionContainer"] { color: var(--muted); }
+[data-testid="stButton"] button { background: #13283f; color: #d7ebfc; border: 1px solid #31516c; border-radius: 6px; }
+[data-testid="stButton"] button:hover { border-color: #58c2d6; }
+[data-testid="stButton"] button:disabled { opacity: .4; }
+[data-testid="stExpander"] { background: #0b192d; border-color: var(--line); border-radius: 6px; }
+[data-testid="stExpander"] summary p { font-size: 14px; color: #a8bed2; }
+[data-baseweb="input"], [data-baseweb="base-input"], [data-baseweb="select"] > div { background: #12233a; color: #e2edf7; }
+[data-testid="stAlert"] { background: #10243a; color: #c4d4e5; }
+[data-baseweb="tab-list"] { gap: 20px; }
+[data-baseweb="tab"] { color: #b2c7db; }
+.patient-row { display: flex; gap: 9px; align-items: center; padding: 14px 0; border-bottom: 1px solid #20334a; }
+.patient-time { color: #6ec5da; font-size: 14px; font-variant-numeric: tabular-nums; }
+.patient-description { flex: 1; min-width: 0; }
+.patient-description strong { display: block; font-weight: 400; font-size: 15px; line-height: 1.4; color: #dce7f3; overflow-wrap: anywhere; }
+.patient-description span { display: block; color: #8b9fb6; font-size: 13px; margin-top: 4px; }
+.patient-status { font-size: 12px; color: #adbdcd; padding: 3px 6px; border: 1px solid #33495c; border-radius: 4px; }
+.patient-status.completed { color: #a9c9be; border-color: #32564f; }
+.patient-status.arrived { color: #86d0e1; border-color: #316075; }
+.activity-row { display: flex; gap: 16px; padding: 10px 0; border-bottom: 1px solid #1e3046; font-size: 14px; }
+.activity-row > span { color: #88a3bc; font-variant-numeric: tabular-nums; }
+.activity-row small { display: block; color: #8299b1; font-size: 12px; margin-top: 3px; }
+.review-card { padding: 10px 0 14px; border-bottom: 1px solid #23364c; }
+.review-heading { font-size: 16px; font-weight: 500; margin-bottom: 7px; }
+.review-status { display: inline-block; border: 1px solid #36564f; color: #accbbf; background: #14292b; border-radius: 4px; font-size: 12px; padding: 3px 7px; }
+.review-status.high { color: #e3c49b; border-color: #68533c; background: #30271e; }
+.review-status.low { color: #b2c8df; border-color: #3c5269; background: #182838; }
+.review-values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 13px; }
+.review-label { font-size: 13px; color: #8fa8c0; display: block; margin-bottom: 6px; }
+.review-values strong { display: block; color: #cfe0ee; font-size: 26px; font-weight: 400; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.demand-panel { display: flex; flex-direction: column; }
+.demand-cell { display: grid; grid-template-columns: 1fr auto; column-gap: 10px; padding: 12px 0; border-bottom: 1px solid #23364c; }
+.demand-label { align-self: center; font-size: 14px; color: #c0d1df; }
+.demand-number { grid-column: 2; grid-row: 1 / span 2; text-align: right; font-size: 28px; color: #d4c18f; font-variant-numeric: tabular-nums; }
+.demand-number span { display: block; font-size: 12px; color: #8da4b9; }
+.demand-primary .demand-number { color: #71deeb; }
+.demand-estimate .demand-number { color: #b6bae3; }
+.demand-context { grid-column: 1; font-size: 12px; color: #8fa6bd; display: flex; flex-direction: column; gap: 3px; margin-top: 6px; }
+.demand-primary .demand-date { color: #8fc3cd; }
+.demand-estimate .demand-date { color: #a7afd0; }
+.demand-next .demand-date { color: #c4b692; }
+@media (max-width: 1100px) {
+  .block-container { padding-left: 1rem; padding-right: 1rem; }
+  /* Stack the main three-panel grid before the side panels become unreadable. */
+  [data-testid="stHorizontalBlock"]:has(.patient-row),
+  [data-testid="stHorizontalBlock"]:has(.review-card) { flex-wrap: wrap; }
+  [data-testid="stHorizontalBlock"]:has(.review-card) > [data-testid="stColumn"],
+  [data-testid="stHorizontalBlock"]:has(.patient-row) > [data-testid="stColumn"] { min-width: 100%; }
+}
+@media (max-width: 700px) {
+  .command-hero h1 { font-size: 27px; }
+  [data-testid="stMetric"] { padding: 12px; }
+  [data-testid="stMetricValue"] { font-size: 31px; }
+}
+
+[data-baseweb="tab"][aria-selected="true"] { color: #73d1e5; }
+[data-baseweb="tab-highlight"] { background-color: #58bcd3; }
+[data-testid="stDateInput"] input { background: #12233a; color: #dbe9f7; }
+</style>
