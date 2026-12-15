@@ -9,3 +9,7 @@ home-page.docx
 docs/home-page.docx
 website/.quarto/
 data/raw/
+__pycache__/
+data/capacity_input/
+data/fhir_output/
+data/runtime/

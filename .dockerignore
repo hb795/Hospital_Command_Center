@@ -1,0 +1,9 @@
+.git
+.venv
+__pycache__
+**/__pycache__
+data/capacity_input
+data/fhir_output
+data/runtime
+.env
+**/*.pem

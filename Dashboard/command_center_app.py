@@ -1,11 +1,4 @@
-"""
-Hospital Command Center: replays the outpatient timeline from build_timeline.ipynb.
-Run it from the Dashboard folder with:  streamlit run command_center_app.py
-
-Pick a week and a day, then press Play. The day's events (arrivals, procedures,
-medication requests, completed visits) appear one at a time, every few seconds,
-and every panel is worked out from the events that have happened so far.
-"""
+"""Show the outpatient capacity forecast and the historical timeline replay."""
 
 import json
 import time
@@ -16,6 +9,8 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+from capacity_dashboard import render_capacity_dashboard
+
 DATA_FILE = Path(__file__).parent.parent / "data" / "processed" / "dashboard" / "command_center.json"
 SECONDS_PER_EVENT = 2   # how often a new event appears while playing
 ICON = {"Normal": "🟢", "Unusually High": "🔴", "Unusually Low": "🔵"}
@@ -23,6 +18,14 @@ DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 st.set_page_config(page_title="Hospital Command Center", layout="wide")
+st.title("Hospital Command Center")
+view = st.radio("View", ("Capacity Forecast", "Historical Replay"), horizontal=True, label_visibility="collapsed")
+if view == "Capacity Forecast":
+    if st.session_state.get("playing"):
+        st.session_state.playing = False
+    render_capacity_dashboard()
+    st.stop()
+
 
 def short_date(day):
     return f"{day:%a, %b} {day.day}"   # for example "Mon, Feb 1"
@@ -72,6 +75,11 @@ def go_to_day(day):
 
 if "clock" not in st.session_state:
     go_to_day(replay_start)
+elif "day" not in st.session_state:
+    # Restore the selectors after Streamlit removes their state on the forecast view.
+    day = st.session_state.clock.normalize()
+    st.session_state.day = day
+    st.session_state.week = day - timedelta(days=day.weekday())
 
 def events_left_today():
     # True if the selected day still has events that are not shown yet.
@@ -129,7 +137,6 @@ def picked_day():
 def play_or_pause():
     st.session_state.playing = not st.session_state.playing
 
-st.title("Hospital Command Center")
 with st.container(border=True):
     st.subheader(f"{clock:%A, %B} {clock.day}, {clock.year} · {clock:%H:%M}")
     week_column, day_column, button_column = st.columns([0.3, 0.45, 0.25])
